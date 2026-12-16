@@ -1,4 +1,7 @@
 import 'package:flutter/material.dart';
+import '../quiz/quiz_screen.dart';
+import 'study_lab_screen.dart';
+import '../projects/project_lab_screen.dart';
 import 'package:flutter/services.dart';
 import '../../core/constants/app_colors.dart';
 import '../../core/widgets/background_blobs.dart';
@@ -8,6 +11,9 @@ import '../home/widgets/home_common.dart';
 import '../home/widgets/home_effects.dart';
 import '../home/widgets/home_interactive.dart';
 import 'data/courses_service.dart';
+import '../certificates/certificate_screen.dart';
+import 'lesson_screen.dart';
+import 'study_lab/lab_widgets.dart' show PressScale;
 import 'models/course_models.dart';
 import 'widgets/course_card.dart';
 import 'widgets/schedule_sheet.dart';
@@ -197,7 +203,28 @@ class _CourseDetailScreenState extends State<CourseDetailScreen> {
         if (ch.lessons.any((l) => l.id == target.id)) _open.add(ch.id);
       }
     });
-    showSoon(context, 'Lesson player: ${target.title}');
+    _openLesson(target);
+  }
+
+  void _openCertificate() {
+    final c = _course;
+    if (c == null) return;
+    Navigator.of(context).push(MaterialPageRoute(
+      builder: (_) =>
+          CertificateScreen(courseSlug: widget.courseId, courseTitle: c.title),
+    ));
+  }
+
+  /// Lesson player kholo; wapas aane par progress dobara load karo.
+  Future<void> _openLesson(CourseLesson l) async {
+    await Navigator.of(context).push(MaterialPageRoute(
+      builder: (_) => LessonScreen(courseId: widget.courseId, lessonId: l.id),
+    ));
+    if (!mounted) return;
+    try {
+      final c = await CoursesService.repo.getCourseDetail(widget.courseId);
+      if (mounted) setState(() => _course = c);
+    } catch (_) {}
   }
 
   // ---------------- build ----------------
@@ -304,8 +331,9 @@ class _CourseDetailScreenState extends State<CourseDetailScreen> {
             _metaChip(Icons.schedule_rounded, c.durationLabel),
             _metaChip(Icons.play_circle_outline_rounded,
                 '${c.lessonCount} lessons'),
-            _metaChip(Icons.star_rounded,
-                '${c.rating} (${_compact(c.ratingCount)})'),
+            if (c.ratingCount > 0)
+              _metaChip(Icons.star_rounded,
+                  '${c.rating} (${_compact(c.ratingCount)})'),
           ],
         ),
         if (c.isEnrolled) ...[
@@ -473,6 +501,123 @@ class _CourseDetailScreenState extends State<CourseDetailScreen> {
 
   // ---------------- overview ----------------
 
+  /// Bada gradient card: AI Study Lab ka darwaza.
+  Widget _actionTile({
+    required IconData icon,
+    required String title,
+    required String subtitle,
+    required VoidCallback onTap,
+  }) {
+    return PressScale(
+      onTap: onTap,
+      child: Container(
+        padding: const EdgeInsets.all(14),
+        decoration: BoxDecoration(
+          color: AppColors.surface,
+          borderRadius: BorderRadius.circular(20),
+          border: Border.all(color: AppColors.softBlue, width: 1.2),
+        ),
+        child: Row(
+          children: [
+            Container(
+              width: 42,
+              height: 42,
+              decoration: BoxDecoration(
+                color: AppColors.softBlue2,
+                borderRadius: BorderRadius.circular(13),
+              ),
+              child: Icon(icon, color: AppColors.primaryLight, size: 22),
+            ),
+            const SizedBox(width: 10),
+            Expanded(
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  Text(title,
+                      maxLines: 1,
+                      overflow: TextOverflow.ellipsis,
+                      style: TextStyle(
+                          fontSize: 15,
+                          fontWeight: FontWeight.w800,
+                          color: AppColors.navy)),
+                  const SizedBox(height: 2),
+                  Text(subtitle,
+                      maxLines: 1,
+                      overflow: TextOverflow.ellipsis,
+                      style: TextStyle(
+                          fontSize: 12, color: AppColors.textGrey)),
+                ],
+              ),
+            ),
+          ],
+        ),
+      ),
+    );
+  }
+
+  Widget _studyLabBanner(Course c) {
+    return GestureDetector(
+      onTap: () {
+        HapticFeedback.selectionClick();
+        Navigator.of(context).push(MaterialPageRoute(
+          builder: (_) =>
+              StudyLabScreen(courseSlug: widget.courseId, courseTitle: c.title),
+        ));
+      },
+      child: Container(
+        width: double.infinity,
+        padding: const EdgeInsets.all(18),
+        decoration: BoxDecoration(
+          gradient: const LinearGradient(
+            colors: [Color(0xFF2B7BFF), Color(0xFF6A4DFF)],
+            begin: Alignment.topLeft,
+            end: Alignment.bottomRight,
+          ),
+          borderRadius: BorderRadius.circular(24),
+          boxShadow: [
+            BoxShadow(
+              color: const Color(0xFF2B7BFF).withAlpha(80),
+              blurRadius: 20,
+              offset: const Offset(0, 8),
+            ),
+          ],
+        ),
+        child: Row(
+          children: [
+            Container(
+              width: 54,
+              height: 54,
+              decoration: BoxDecoration(
+                color: Colors.white.withAlpha(46),
+                borderRadius: BorderRadius.circular(18),
+              ),
+              child: const Icon(Icons.auto_awesome_rounded,
+                  color: Colors.white, size: 28),
+            ),
+            const SizedBox(width: 14),
+            const Expanded(
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  Text('AI Study Lab',
+                      style: TextStyle(
+                          fontSize: 18,
+                          fontWeight: FontWeight.w800,
+                          color: Colors.white)),
+                  SizedBox(height: 3),
+                  Text('Tutor, flashcards, concept maps, case studies & more',
+                      style: TextStyle(
+                          fontSize: 13, height: 1.3, color: Colors.white70)),
+                ],
+              ),
+            ),
+            const Icon(Icons.arrow_forward_rounded, color: Colors.white),
+          ],
+        ),
+      ),
+    );
+  }
+
   Widget _overview(Course c) {
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
@@ -482,6 +627,36 @@ class _CourseDetailScreenState extends State<CourseDetailScreen> {
         Text(c.description,
             style: TextStyle(
                 fontSize: 15, height: 1.5, color: AppColors.textGrey)),
+        const SizedBox(height: 14),
+        _studyLabBanner(c),
+        const SizedBox(height: 12),
+        Row(
+          children: [
+            Expanded(
+              child: _actionTile(
+                icon: Icons.quiz_rounded,
+                title: 'Course quiz',
+                subtitle: 'Test yourself',
+                onTap: () => Navigator.of(context).push(MaterialPageRoute(
+                  builder: (_) =>
+                      QuizScreen(courseSlug: widget.courseId, title: c.title),
+                )),
+              ),
+            ),
+            const SizedBox(width: 12),
+            Expanded(
+              child: _actionTile(
+                icon: Icons.science_rounded,
+                title: 'Project lab',
+                subtitle: 'Build & get review',
+                onTap: () => Navigator.of(context).push(MaterialPageRoute(
+                  builder: (_) => ProjectLabScreen(
+                      courseSlug: widget.courseId, courseTitle: c.title),
+                )),
+              ),
+            ),
+          ],
+        ),
         if (c.whatYouLearn.isNotEmpty) ...[
           const SizedBox(height: 18),
           Container(
@@ -660,7 +835,7 @@ class _CourseDetailScreenState extends State<CourseDetailScreen> {
         else
           for (int i = 0; i < c.chapters.length; i++) ...[
             if (i > 0) const SizedBox(height: 10),
-            _chapterCard(c.chapters[i], i + 1),
+            FadeSlideIn(index: i, child: _chapterCard(c.chapters[i], i + 1)),
           ],
       ],
     );
@@ -771,7 +946,7 @@ class _CourseDetailScreenState extends State<CourseDetailScreen> {
 
   Widget _lessonRow(CourseLesson l) {
     return InkWell(
-      onTap: () => showSoon(context, 'Lesson player'),
+      onTap: () => _openLesson(l),
       child: Padding(
         padding: const EdgeInsets.fromLTRB(8, 8, 6, 8),
         child: Row(
@@ -834,7 +1009,7 @@ class _CourseDetailScreenState extends State<CourseDetailScreen> {
   Widget _bottomBar(Course c) {
     final label = !c.isEnrolled
         ? 'Enroll now'
-        : (c.completed ? 'Review course' : 'Continue learning');
+        : (c.completed ? 'Get certificate' : 'Continue learning');
     return Container(
       decoration: BoxDecoration(
         color: AppColors.surface,
@@ -871,11 +1046,15 @@ class _CourseDetailScreenState extends State<CourseDetailScreen> {
               Expanded(
                 child: PrimaryButton(
                   text: label,
-                  icon: c.isEnrolled
-                      ? Icons.arrow_forward_rounded
-                      : Icons.play_arrow_rounded,
+                  icon: c.completed
+                      ? Icons.workspace_premium_rounded
+                      : (c.isEnrolled
+                          ? Icons.arrow_forward_rounded
+                          : Icons.play_arrow_rounded),
                   loading: _busy,
-                  onPressed: c.isEnrolled ? _continue : _enroll,
+                  onPressed: !c.isEnrolled
+                      ? _enroll
+                      : (c.completed ? _openCertificate : _continue),
                 ),
               ),
             ],

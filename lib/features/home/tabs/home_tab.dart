@@ -7,6 +7,9 @@ import '../../../core/widgets/wing_logo.dart';
 import '../../auth/data/auth_service.dart';
 import '../../courses/course_detail_screen.dart';
 import '../../courses/data/courses_service.dart';
+import '../../courses/lesson_screen.dart';
+import '../../projects/project_lab_screen.dart';
+import '../../quiz/quiz_screen.dart';
 import '../data/home_service.dart';
 import '../models/home_models.dart';
 import '../widgets/add_task_sheet.dart';
@@ -197,6 +200,44 @@ class _HomeTabState extends State<HomeTab> {
   }
 
   void _openCourse(RecommendedCourse c) => _openCourseById(c.id);
+
+  /// Learning plan ke tile par tap: notes / quiz / project lab kholo.
+  void _openPlanItem(PlanItem item) {
+    HapticFeedback.selectionClick();
+    final course = item.courseId;
+    if (course == null) {
+      // Abhi koi course shuru nahi: Courses tab par bhejo.
+      widget.onTabChange(1);
+      return;
+    }
+    Widget screen;
+    switch (item.type) {
+      case 'quiz':
+        screen = QuizScreen(
+          courseSlug: course,
+          title: item.courseTitle ?? 'AI quiz',
+        );
+        break;
+      case 'practice':
+        screen = ProjectLabScreen(
+          courseSlug: course,
+          courseTitle: item.courseTitle ?? 'this course',
+        );
+        break;
+      default:
+        final lesson = item.lessonId;
+        if (lesson == null) {
+          _openCourseById(course);
+          return;
+        }
+        screen = LessonScreen(courseId: course, lessonId: lesson);
+    }
+    Navigator.of(context)
+        .push(MaterialPageRoute(builder: (_) => screen))
+        .then((_) {
+      if (mounted) _load(silent: true);
+    });
+  }
 
   String _greeting() {
     final h = DateTime.now().hour;
@@ -480,7 +521,7 @@ class _HomeTabState extends State<HomeTab> {
                   if (i > 0) const SizedBox(height: 10),
                   PlanTile(
                     item: d.plan[i],
-                    onTap: () => showSoon(context, d.plan[i].title),
+                    onTap: () => _openPlanItem(d.plan[i]),
                   ),
                 ],
               ],

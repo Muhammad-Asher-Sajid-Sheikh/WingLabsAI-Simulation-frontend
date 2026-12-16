@@ -207,12 +207,14 @@ class RecommendedCard extends StatelessWidget {
                       style: TextStyle(
                           fontSize: 12.5, color: AppColors.textGrey)),
                 ),
-                const SizedBox(width: 4),
-                const Icon(Icons.star_rounded,
-                    size: 15, color: AppColors.primary),
-                Text('${data.rating}',
-                    style: TextStyle(
-                        fontSize: 12.5, color: AppColors.textGrey)),
+                if (data.rating > 0) ...[
+                  const SizedBox(width: 4),
+                  const Icon(Icons.star_rounded,
+                      size: 15, color: AppColors.primary),
+                  Text('${data.rating}',
+                      style: TextStyle(
+                          fontSize: 12.5, color: AppColors.textGrey)),
+                ],
               ],
             ),
             Row(

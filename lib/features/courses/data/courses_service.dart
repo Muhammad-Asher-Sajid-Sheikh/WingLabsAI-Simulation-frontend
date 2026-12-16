@@ -1,4 +1,6 @@
 import 'package:flutter/foundation.dart';
+import '../../../core/api/api_config.dart';
+import 'api_courses_repository.dart';
 import 'courses_repository.dart';
 import 'mock_courses_repository.dart';
 
@@ -10,7 +12,8 @@ import 'mock_courses_repository.dart';
 class CoursesService {
   CoursesService._();
 
-  static final CoursesRepository repo = MockCoursesRepository();
+  static final CoursesRepository repo =
+      ApiConfig.useMockData ? MockCoursesRepository() : ApiCoursesRepository();
 
   /// Enroll / bookmark / lesson tick ke baad bajao (notifyChanged), taake
   /// Home aur Courses tab apne aap dobara load ho jayen.

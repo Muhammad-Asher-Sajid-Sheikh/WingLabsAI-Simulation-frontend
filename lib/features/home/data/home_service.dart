@@ -1,5 +1,7 @@
 import 'package:flutter/foundation.dart';
+import '../../../core/api/api_config.dart';
 import '../models/home_models.dart';
+import 'api_home_repository.dart';
 import 'home_repository.dart';
 import 'mock_home_repository.dart';
 
@@ -10,7 +12,8 @@ import 'mock_home_repository.dart';
 class HomeService {
   HomeService._();
 
-  static final HomeRepository repo = MockHomeRepository();
+  static final HomeRepository repo =
+      ApiConfig.useMockData ? MockHomeRepository() : ApiHomeRepository();
 
   /// Doosri screen (jaise Courses) planner mein task daale to notifyChanged()
   /// bajao, Home tab apne aap tasks dobara load kar leta hai.

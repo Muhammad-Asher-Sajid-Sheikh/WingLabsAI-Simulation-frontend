@@ -52,11 +52,19 @@ class PlanItem {
   final String title;
   final String subtitle;
 
+  /// Kis course / lesson se juda hai (tap par wahin khulta hai). Null ho sakta hai.
+  final String? courseId;
+  final String? courseTitle;
+  final String? lessonId;
+
   const PlanItem({
     required this.id,
     required this.type,
     required this.title,
     required this.subtitle,
+    this.courseId,
+    this.courseTitle,
+    this.lessonId,
   });
 
   factory PlanItem.fromJson(Map<String, dynamic> j) => PlanItem(

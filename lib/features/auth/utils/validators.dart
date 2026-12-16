@@ -22,7 +22,7 @@ class Validators {
   static String? password(String? v) {
     final s = v ?? '';
     if (s.isEmpty) return 'Please enter your password';
-    if (s.length < 6) return 'Password must be at least 6 characters';
+    if (s.length < 8) return 'Password must be at least 8 characters';
     return null;
   }
 

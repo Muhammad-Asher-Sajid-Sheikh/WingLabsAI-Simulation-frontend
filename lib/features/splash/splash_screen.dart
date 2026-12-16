@@ -1,8 +1,10 @@
 import 'package:flutter/material.dart';
+import '../../core/api/api_client.dart';
 import '../../core/constants/app_colors.dart';
 import '../../core/constants/app_strings.dart';
 import '../../core/routes/app_routes.dart';
 import '../../core/theme/theme_controller.dart';
+import '../auth/data/auth_service.dart';
 import '../profile/data/profile_service.dart';
 import '../../core/widgets/background_blobs.dart';
 import '../../core/widgets/wing_logo.dart';
@@ -33,13 +35,22 @@ class _SplashScreenState extends State<SplashScreen>
     } catch (_) {/* default light */}
   }
 
+  /// Saved login (token) check - splash chalte chalte background mein.
+  /// Server 4 second mein na bole to wait nahi karte: token saved ho to Home
+  /// kholo (wahan data baad mein load hota hai), warna Onboarding/Login.
+  late final Future<bool> _session = AuthService.repo
+      .restoreSession()
+      .timeout(const Duration(seconds: 4),
+          onTimeout: () => ApiClient.instance.hasToken);
+
   @override
   void initState() {
     super.initState();
     _loadSavedTheme();
+    _session.ignore(); // login check abhi shuru karo
     _c = AnimationController(
       vsync: this,
-      duration: const Duration(milliseconds: 3000),
+      duration: const Duration(milliseconds: 1800),
     );
 
     _logoScale = Tween<double>(begin: 0.5, end: 1).animate(CurvedAnimation(
@@ -77,10 +88,11 @@ class _SplashScreenState extends State<SplashScreen>
     _c.forward().whenComplete(_goNext);
   }
 
-  void _goNext() {
+  Future<void> _goNext() async {
+    final loggedIn = await _session;
     if (!mounted) return;
-    // TODO: logged in? -> home, onboarding already seen? -> login
-    Navigator.of(context).pushReplacementNamed(AppRoutes.onboarding);
+    Navigator.of(context).pushReplacementNamed(
+        loggedIn ? AppRoutes.home : AppRoutes.onboarding);
   }
 
   @override

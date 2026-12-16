@@ -117,7 +117,8 @@ class CourseCard extends StatelessWidget {
                       MetaItem(
                           Icons.play_circle_outline_rounded,
                           '${c.lessonCount} lessons'),
-                      MetaItem(Icons.star_rounded, '${c.rating}'),
+                      if (c.rating > 0)
+                        MetaItem(Icons.star_rounded, '${c.rating}'),
                     ],
                   ),
                 ],
