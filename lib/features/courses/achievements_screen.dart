@@ -4,6 +4,7 @@ import '../../core/widgets/background_blobs.dart';
 import '../home/widgets/home_common.dart';
 import '../home/widgets/home_interactive.dart';
 import 'data/courses_service.dart';
+import 'leaderboard_screen.dart';
 import 'models/course_models.dart';
 
 /// Achievements: level, streak, is hafte ki activity aur badges.
@@ -84,6 +85,15 @@ class _AchievementsScreenState extends State<AchievementsScreen> {
                     ),
                     const SizedBox(width: 14),
                     Text('Achievements', style: headingStyle(size: 22)),
+                    const Spacer(),
+                    IconButton(
+                      tooltip: 'Leaderboard',
+                      icon: Icon(Icons.leaderboard_rounded,
+                          color: AppColors.navy),
+                      onPressed: () => Navigator.of(context).push(
+                          MaterialPageRoute(
+                              builder: (_) => const LeaderboardScreen())),
+                    ),
                   ],
                 ),
               ),

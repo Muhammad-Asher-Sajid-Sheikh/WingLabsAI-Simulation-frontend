@@ -1,3 +1,5 @@
+import '../activity/activity_screen.dart';
+import '../certificates/certificate_screen.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import '../../core/constants/app_colors.dart';
@@ -409,8 +411,8 @@ class _ProfileTabState extends State<ProfileTab> {
         const SizedBox(width: 10),
         Expanded(
           child: Pressable(
-            onTap: () => profileSnack(context,
-                'Finish courses to earn certificates. You have ${p.certificates}.'),
+            onTap: () => Navigator.of(context).push(MaterialPageRoute(
+                builder: (_) => const MyCertificatesScreen())),
             child: StatCard(
               leading: const Icon(Icons.workspace_premium_rounded,
                   color: Color(0xFF1FA971), size: 22),
@@ -798,6 +800,13 @@ class _ProfileTabState extends State<ProfileTab> {
   Widget _menu() {
     return SettingsCard(
       children: [
+        SettingsTile(
+          icon: Icons.history_rounded,
+          title: 'My Activity',
+          subtitle: 'Quiz history and flight simulator scores',
+          onTap: () => Navigator.of(context).push(
+              MaterialPageRoute(builder: (_) => const ActivityScreen())),
+        ),
         SettingsTile(
           icon: Icons.settings_outlined,
           title: 'Settings & Preferences',

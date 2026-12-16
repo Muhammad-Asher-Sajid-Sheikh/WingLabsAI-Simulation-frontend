@@ -89,7 +89,7 @@ class _ChangePasswordBodyState extends State<_ChangePasswordBody> {
         children: [
           Text('Change password', style: headingStyle(size: 21)),
           const SizedBox(height: 4),
-          Text('Use at least 6 characters.',
+          Text('Use at least 8 characters.',
               style: TextStyle(fontSize: 14.5, color: AppColors.textGrey)),
           const SizedBox(height: 18),
           AuthTextField(

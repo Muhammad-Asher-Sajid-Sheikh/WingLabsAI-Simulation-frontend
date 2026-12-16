@@ -54,6 +54,9 @@ class MockAuthRepository implements AuthRepository {
   }
 
   @override
+  Future<bool> restoreSession() async => false;
+
+  @override
   Future<AuthUser> signInWithGoogle() async {
     await Future.delayed(_delay);
     return _current = const AuthUser(

@@ -1,3 +1,5 @@
+import '../../../core/api/api_config.dart';
+import 'api_profile_repository.dart';
 import 'mock_profile_repository.dart';
 import 'profile_repository.dart';
 
@@ -8,5 +10,6 @@ import 'profile_repository.dart';
 class ProfileService {
   ProfileService._();
 
-  static final ProfileRepository repo = MockProfileRepository();
+  static final ProfileRepository repo =
+      ApiConfig.useMockData ? MockProfileRepository() : ApiProfileRepository();
 }

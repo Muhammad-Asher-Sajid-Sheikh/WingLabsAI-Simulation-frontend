@@ -25,4 +25,7 @@ abstract class AuthRepository {
   Future<void> sendPasswordReset(String email);
 
   Future<void> logout();
+
+  /// App start par saved login wapas laata hai (true = user logged in hai).
+  Future<bool> restoreSession();
 }
