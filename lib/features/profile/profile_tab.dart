@@ -10,11 +10,15 @@ import '../home/models/home_models.dart';
 import '../home/widgets/home_common.dart';
 import '../home/widgets/home_interactive.dart';
 import '../home/widgets/stat_sheets.dart';
+import '../puzzle/daily_puzzle_screen.dart';
+import '../puzzle/data/puzzle_service.dart';
+import '../puzzle/models/puzzle_models.dart';
 import 'data/profile_service.dart';
 import 'models/profile_models.dart';
 import 'widgets/help_sheet.dart';
 import 'widgets/profile_avatar.dart';
 import 'widgets/profile_common.dart';
+import 'widgets/profile_sections.dart';
 
 /// Dashboard ka Profile tab (tab index 2).
 /// Data ProfileService.repo se aata hai (abhi dummy). Backend lagane par is
@@ -28,6 +32,8 @@ class ProfileTab extends StatefulWidget {
 
 class _ProfileTabState extends State<ProfileTab> {
   UserProfile? _profile;
+  List<DayActivity>? _week;
+  PuzzleStats? _puzzle;
   String? _error;
   bool _loading = true;
 
@@ -52,6 +58,7 @@ class _ProfileTabState extends State<ProfileTab> {
         _loading = false;
         _error = null;
       });
+      _loadExtras();
     } on ProfileException catch (e) {
       if (!mounted) return;
       setState(() {
@@ -68,6 +75,22 @@ class _ProfileTabState extends State<ProfileTab> {
         }
       });
     }
+  }
+
+  /// Week strip aur puzzle stats alag se aate hain: fail hon to profile phir bhi chalta hai.
+  Future<void> _loadExtras() async {
+    ProfileService.repo.getWeekActivity().then((w) {
+      if (mounted) setState(() => _week = w);
+    }, onError: (_) {});
+    PuzzleService.repo.getStats().then((s) {
+      if (mounted) setState(() => _puzzle = s);
+    }, onError: (_) {});
+  }
+
+  Future<void> _openPuzzle() async {
+    await Navigator.of(context)
+        .push(MaterialPageRoute(builder: (_) => const DailyPuzzleScreen()));
+    if (mounted) _load(silent: true); // points / stats badal sakte hain
   }
 
   Future<void> _openEdit() async {
@@ -181,20 +204,39 @@ class _ProfileTabState extends State<ProfileTab> {
   }
 
   Widget _content(UserProfile p) {
-    final lv = p.levelInfo;
     var i = 0;
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
-        FadeSlideIn(index: i++, child: _hero(p, lv)),
-        const SizedBox(height: 14),
-        FadeSlideIn(index: i++, child: _stats(p)),
+        FadeSlideIn(
+          index: i++,
+          child: ProfileHero(
+            profile: p,
+            onEdit: _openEdit,
+            onAvatar: _pickAvatar,
+            onPoints: () => _openStat(StatKind.points, p),
+            onStreak: () => _openStat(StatKind.streak, p),
+            onCertificates: () => Navigator.of(context).push(MaterialPageRoute(
+                builder: (_) => const MyCertificatesScreen())),
+          ),
+        ),
         const SizedBox(height: 16),
-        FadeSlideIn(index: i++, child: _levelCard(lv)),
+        FadeSlideIn(
+          index: i++,
+          child: WeekStreakCard(days: _week, streak: p.streak),
+        ),
+        const SizedBox(height: 16),
+        FadeSlideIn(index: i++, child: LevelJourneyCard(level: p.levelInfo)),
+        const SizedBox(height: 16),
+        FadeSlideIn(
+          index: i++,
+          child: PuzzleProfileCard(stats: _puzzle, onPlay: _openPuzzle),
+        ),
+        const SizedBox(height: 16),
+        FadeSlideIn(
+            index: i++, child: AchievementsGrid(profile: p, puzzle: _puzzle)),
         const SizedBox(height: 16),
         FadeSlideIn(index: i++, child: _completionCard(p)),
-        const SizedBox(height: 16),
-        FadeSlideIn(index: i++, child: _badges(p)),
         const SizedBox(height: 16),
         FadeSlideIn(index: i++, child: _quickAppearance()),
         const SizedBox(height: 16),
@@ -216,210 +258,6 @@ class _ProfileTabState extends State<ProfileTab> {
                 onTap: () => confirmAndLogout(context),
               ),
             ],
-          ),
-        ),
-      ],
-    );
-  }
-
-  // ---------------------------------------------------------------- hero
-  Widget _bubble(double size, int alpha) => Container(
-        width: size,
-        height: size,
-        decoration: BoxDecoration(
-          shape: BoxShape.circle,
-          color: Colors.white.withAlpha(alpha),
-        ),
-      );
-
-  Widget _hero(UserProfile p, LevelInfo lv) {
-    return Container(
-      width: double.infinity,
-      clipBehavior: Clip.antiAlias,
-      decoration: BoxDecoration(
-        gradient: AppColors.brandGradient,
-        borderRadius: BorderRadius.circular(28),
-        boxShadow: [
-          BoxShadow(
-            color: AppColors.primary.withAlpha(70),
-            blurRadius: 26,
-            offset: const Offset(0, 12),
-          ),
-        ],
-      ),
-      child: Stack(
-        children: [
-          Positioned(right: -46, top: -46, child: _bubble(170, 22)),
-          Positioned(left: -36, bottom: -56, child: _bubble(140, 16)),
-          Positioned(right: 40, bottom: 30, child: _bubble(36, 20)),
-          SizedBox(
-            width: double.infinity,
-            child: Padding(
-            padding: const EdgeInsets.fromLTRB(20, 26, 20, 22),
-            child: Column(
-              children: [
-                Stack(
-                  clipBehavior: Clip.none,
-                  children: [
-                    ProfileAvatar(
-                        name: p.name,
-                        avatarKey: p.avatarKey,
-                        size: 104,
-                        borderColor: Colors.white),
-                    Positioned(
-                      right: -2,
-                      bottom: -2,
-                      child: Pressable(
-                        scale: 0.9,
-                        onTap: _pickAvatar,
-                        child: Container(
-                          width: 36,
-                          height: 36,
-                          decoration: BoxDecoration(
-                            color: Colors.white,
-                            shape: BoxShape.circle,
-                            boxShadow: [
-                              BoxShadow(
-                                color: Colors.black.withAlpha(40),
-                                blurRadius: 8,
-                                offset: const Offset(0, 3),
-                              ),
-                            ],
-                          ),
-                          child: const Icon(Icons.camera_alt_rounded,
-                              color: AppColors.primary, size: 18),
-                        ),
-                      ),
-                    ),
-                  ],
-                ),
-                const SizedBox(height: 16),
-                Text(p.name,
-                    textAlign: TextAlign.center,
-                    maxLines: 2,
-                    overflow: TextOverflow.ellipsis,
-                    style: headingStyle(
-                        size: 24, weight: FontWeight.w800, color: Colors.white)),
-                const SizedBox(height: 4),
-                Text(p.email,
-                    style: TextStyle(
-                        fontSize: 14.5, color: Colors.white.withAlpha(210))),
-                const SizedBox(height: 14),
-                Wrap(
-                  alignment: WrapAlignment.center,
-                  spacing: 8,
-                  runSpacing: 8,
-                  children: [
-                    _chip(Icons.workspace_premium_rounded,
-                        'Level ${lv.level} · ${lv.title}'),
-                    if (p.university.isNotEmpty)
-                      _chip(Icons.account_balance_rounded, p.university),
-                    if (p.degree.isNotEmpty)
-                      _chip(Icons.school_rounded, p.degree),
-                  ],
-                ),
-                const SizedBox(height: 20),
-                Pressable(
-                  onTap: _openEdit,
-                  child: Container(
-                    height: 46,
-                    padding: const EdgeInsets.symmetric(horizontal: 28),
-                    decoration: BoxDecoration(
-                      color: Colors.white,
-                      borderRadius: BorderRadius.circular(23),
-                    ),
-                    child: const Row(
-                      mainAxisSize: MainAxisSize.min,
-                      children: [
-                        Icon(Icons.edit_outlined,
-                            color: AppColors.primary, size: 19),
-                        SizedBox(width: 8),
-                        Text('Edit Profile',
-                            style: TextStyle(
-                                fontSize: 15.5,
-                                fontWeight: FontWeight.w700,
-                                color: AppColors.primary)),
-                      ],
-                    ),
-                  ),
-                ),
-              ],
-            ),
-          ),
-          ),
-        ],
-      ),
-    );
-  }
-
-  Widget _chip(IconData icon, String text) {
-    return Container(
-      padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 7),
-      decoration: BoxDecoration(
-        color: Colors.white.withAlpha(36),
-        borderRadius: BorderRadius.circular(20),
-        border: Border.all(color: Colors.white.withAlpha(60)),
-      ),
-      child: Row(
-        mainAxisSize: MainAxisSize.min,
-        children: [
-          Icon(icon, size: 16, color: Colors.white),
-          const SizedBox(width: 6),
-          Flexible(
-            child: Text(text,
-                maxLines: 1,
-                overflow: TextOverflow.ellipsis,
-                style: const TextStyle(
-                    fontSize: 12.5,
-                    fontWeight: FontWeight.w600,
-                    color: Colors.white)),
-          ),
-        ],
-      ),
-    );
-  }
-
-  // --------------------------------------------------------------- stats
-  Widget _stats(UserProfile p) {
-    return Row(
-      children: [
-        Expanded(
-          child: Pressable(
-            onTap: () => _openStat(StatKind.points, p),
-            child: StatCard(
-              leading: const Icon(Icons.stars_rounded,
-                  color: AppColors.primary, size: 22),
-              value: '${p.points}',
-              countTo: p.points,
-              label: 'Points',
-            ),
-          ),
-        ),
-        const SizedBox(width: 10),
-        Expanded(
-          child: Pressable(
-            onTap: () => _openStat(StatKind.streak, p),
-            child: StatCard(
-              leading: const Icon(Icons.local_fire_department_rounded,
-                  color: Color(0xFFF2711C), size: 22),
-              value: '${p.streak}',
-              countTo: p.streak,
-              label: 'Day streak',
-            ),
-          ),
-        ),
-        const SizedBox(width: 10),
-        Expanded(
-          child: Pressable(
-            onTap: () => Navigator.of(context).push(MaterialPageRoute(
-                builder: (_) => const MyCertificatesScreen())),
-            child: StatCard(
-              leading: const Icon(Icons.workspace_premium_rounded,
-                  color: Color(0xFF1FA971), size: 22),
-              value: '${p.certificates}',
-              countTo: p.certificates,
-              label: 'Certificates',
-            ),
           ),
         ),
       ],
@@ -517,103 +355,6 @@ class _ProfileTabState extends State<ProfileTab> {
     );
   }
 
-  // -------------------------------------------------------------- badges
-  Widget _badges(UserProfile p) {
-    final list = <_Badge>[
-      _Badge(Icons.flag_rounded, 'First Steps', 'Earn your first points.',
-          p.points > 0, const Color(0xFF2B7BFF)),
-      _Badge(Icons.local_fire_department_rounded, 'Week Warrior',
-          'Reach a 7 day streak.', p.streak >= 7, const Color(0xFFF2711C)),
-      _Badge(Icons.stars_rounded, 'Rising Star', 'Collect 1000 points.',
-          p.points >= 1000, const Color(0xFFF5A623)),
-      _Badge(Icons.workspace_premium_rounded, 'Certified',
-          'Earn your first certificate.', p.certificates >= 1,
-          const Color(0xFF1FA971)),
-      _Badge(Icons.menu_book_rounded, 'Scholar', 'Complete 3 courses.',
-          p.coursesCompleted >= 3, const Color(0xFF8B5CF6)),
-      _Badge(Icons.emoji_events_rounded, 'Expert', 'Reach Level 5.',
-          p.levelInfo.level >= 5, const Color(0xFFE5484D)),
-    ];
-    final earned = list.where((b) => b.earned).length;
-
-    return Column(
-      crossAxisAlignment: CrossAxisAlignment.start,
-      children: [
-        Padding(
-          padding: const EdgeInsets.only(left: 4, bottom: 10),
-          child: Row(
-            children: [
-              Expanded(child: Text('Achievements', style: headingStyle(size: 18))),
-              Text('$earned/${list.length} unlocked',
-                  style: TextStyle(
-                      fontSize: 13,
-                      fontWeight: FontWeight.w600,
-                      color: AppColors.textGrey)),
-            ],
-          ),
-        ),
-        SizedBox(
-          height: 124,
-          child: ListView.separated(
-            scrollDirection: Axis.horizontal,
-            clipBehavior: Clip.none,
-            itemCount: list.length,
-            separatorBuilder: (_, __) => const SizedBox(width: 10),
-            itemBuilder: (_, k) => _badgeTile(list[k]),
-          ),
-        ),
-      ],
-    );
-  }
-
-  Widget _badgeTile(_Badge b) {
-    final c = b.earned ? b.color : AppColors.textGrey;
-    return Pressable(
-      scale: 0.94,
-      onTap: () {
-        HapticFeedback.selectionClick();
-        profileSnack(
-            context,
-            b.earned
-                ? '${b.title} unlocked: ${b.desc}'
-                : 'Locked. ${b.desc}');
-      },
-      child: Container(
-        width: 104,
-        padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 14),
-        decoration: cardDeco().copyWith(
-          border: Border.all(
-              color: b.earned ? b.color.withAlpha(120) : AppColors.softBlue,
-              width: 1.2),
-        ),
-        child: Column(
-          mainAxisAlignment: MainAxisAlignment.center,
-          children: [
-            Container(
-              width: 46,
-              height: 46,
-              decoration: BoxDecoration(
-                shape: BoxShape.circle,
-                color: c.withAlpha(b.earned ? 30 : 22),
-              ),
-              child: Icon(b.earned ? b.icon : Icons.lock_outline_rounded,
-                  color: c, size: 24),
-            ),
-            const SizedBox(height: 10),
-            Text(b.title,
-                textAlign: TextAlign.center,
-                maxLines: 1,
-                overflow: TextOverflow.ellipsis,
-                style: TextStyle(
-                    fontSize: 13,
-                    fontWeight: FontWeight.w700,
-                    color: b.earned ? AppColors.navy : AppColors.textGrey)),
-          ],
-        ),
-      ),
-    );
-  }
-
   // --------------------------------------------------- quick appearance
   Future<void> _setTheme(String t) async {
     if (ThemeController.instance.mode == t) return;
@@ -689,41 +430,6 @@ class _ProfileTabState extends State<ProfileTab> {
               ],
             ),
           ),
-        ],
-      ),
-    );
-  }
-
-  Widget _levelCard(LevelInfo lv) {
-    return Container(
-      padding: const EdgeInsets.all(18),
-      decoration: cardDeco(),
-      child: Column(
-        crossAxisAlignment: CrossAxisAlignment.start,
-        children: [
-          Row(
-            children: [
-              const IconBubble(Icons.trending_up_rounded),
-              const SizedBox(width: 12),
-              Expanded(
-                child: Text('Level ${lv.level} · ${lv.title}',
-                    style: headingStyle(size: 17)),
-              ),
-              Text('${lv.pointsIntoLevel}/$kPointsPerLevel',
-                  style: TextStyle(
-                      fontSize: 13.5,
-                      fontWeight: FontWeight.w600,
-                      color: AppColors.textGrey)),
-            ],
-          ),
-          const SizedBox(height: 14),
-          AnimatedProgressBar(value: lv.progress, minHeight: 9),
-          const SizedBox(height: 10),
-          Text(
-              '${lv.pointsToNext} points to Level ${lv.level + 1}. '
-              'Higher levels unlock harder AI quizzes.',
-              style: TextStyle(
-                  fontSize: 13.5, height: 1.4, color: AppColors.textGrey)),
         ],
       ),
     );
@@ -829,13 +535,4 @@ class _ProfileTabState extends State<ProfileTab> {
       ],
     );
   }
-}
-
-class _Badge {
-  final IconData icon;
-  final String title;
-  final String desc;
-  final bool earned;
-  final Color color;
-  const _Badge(this.icon, this.title, this.desc, this.earned, this.color);
 }

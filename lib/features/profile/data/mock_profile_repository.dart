@@ -87,6 +87,19 @@ class MockProfileRepository implements ProfileRepository {
           'New password must be different from the current one.');
     }
   }
+
+  @override
+  Future<List<DayActivity>> getWeekActivity() async {
+    await Future.delayed(const Duration(milliseconds: 250));
+    final now = DateTime.now();
+    const pts = [4, 0, 6, 2, 0, 8, 3];
+    return [
+      for (var i = 0; i < 7; i++)
+        DayActivity(
+            day: DateTime(now.year, now.month, now.day - (6 - i)),
+            points: pts[i]),
+    ];
+  }
 }
 
 /* ---------------------------------------------------------------------------

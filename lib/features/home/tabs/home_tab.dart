@@ -9,6 +9,8 @@ import '../../courses/course_detail_screen.dart';
 import '../../courses/data/courses_service.dart';
 import '../../courses/lesson_screen.dart';
 import '../../projects/project_lab_screen.dart';
+import '../../puzzle/data/puzzle_service.dart';
+import '../../puzzle/widgets/puzzle_home_card.dart';
 import '../../quiz/quiz_screen.dart';
 import '../data/home_service.dart';
 import '../models/home_models.dart';
@@ -20,6 +22,11 @@ import '../widgets/focus_timer_sheet.dart';
 import '../widgets/home_common.dart';
 import '../widgets/home_effects.dart';
 import '../widgets/home_interactive.dart';
+import '../widgets/home_explore.dart';
+import '../../activity/activity_screen.dart';
+import '../../courses/achievements_screen.dart';
+import '../../courses/study_lab/lab_chat_screen.dart';
+import '../../courses/study_lab/lab_models.dart';
 import '../widgets/progress_ring.dart';
 import '../widgets/stat_sheets.dart';
 import '../widgets/study_planner_card.dart';
@@ -239,6 +246,11 @@ class _HomeTabState extends State<HomeTab> {
     });
   }
 
+  void _push(Widget screen) {
+    HapticFeedback.selectionClick();
+    Navigator.of(context).push(MaterialPageRoute(builder: (_) => screen));
+  }
+
   String _greeting() {
     final h = DateTime.now().hour;
     if (h < 12) return 'Good morning,';
@@ -302,7 +314,10 @@ class _HomeTabState extends State<HomeTab> {
       child: SafeArea(
         child: RefreshIndicator(
           color: AppColors.primary,
-          onRefresh: () => _load(silent: true),
+          onRefresh: () {
+            PuzzleService.refresh().then((_) {}, onError: (_) {});
+            return _load(silent: true);
+          },
           child: SingleChildScrollView(
             controller: _scroll,
             physics: const AlwaysScrollableScrollPhysics(),
@@ -459,6 +474,32 @@ class _HomeTabState extends State<HomeTab> {
             ],
           ),
         ),
+        const SizedBox(height: 18),
+
+        // daily puzzle (sab ke liye roz ek)
+        const FadeSlideIn(index: 1, child: PuzzleHomeCard()),
+        const SizedBox(height: 26),
+
+        // unique features
+        ExploreGrid(
+          onSimulation: () => _push(const ActivityScreen()),
+          onReverse: () {
+            if (cc == null) {
+              _snack('Start a course first, then teach it to the AI.');
+              widget.onTabChange(1);
+            } else {
+              _push(LabChatScreen(slug: cc.id, mode: labModes['reverse']!));
+            }
+          },
+          onProjects: () {
+            if (cc == null) {
+              widget.onTabChange(1);
+            } else {
+              _push(ProjectLabScreen(courseSlug: cc.id, courseTitle: cc.title));
+            }
+          },
+          onBadges: () => _push(const AchievementsScreen()),
+        ),
         const SizedBox(height: 26),
 
         // continue learning
@@ -529,6 +570,9 @@ class _HomeTabState extends State<HomeTab> {
           ),
           const SizedBox(height: 26),
         ],
+
+        const FactCard(),
+        const SizedBox(height: 26),
 
         // recommended
         if (d.recommended.isNotEmpty)

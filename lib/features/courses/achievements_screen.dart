@@ -20,6 +20,7 @@ class _AchievementsScreenState extends State<AchievementsScreen> {
   AchievementsData? _data;
   String? _error;
   bool _loading = true;
+  String _show = 'All';
 
   @override
   void initState() {
@@ -132,6 +133,9 @@ class _AchievementsScreenState extends State<AchievementsScreen> {
 
   List<Widget> _content(AchievementsData d) {
     final unlocked = d.badges.where((b) => b.unlocked).length;
+    final shown = d.badges
+        .where((b) => _show == 'All' || b.unlocked == (_show == 'Unlocked'))
+        .toList();
     return [
       FadeSlideIn(index: 0, child: _levelCard(d)),
       const SizedBox(height: 16),
@@ -141,20 +145,29 @@ class _AchievementsScreenState extends State<AchievementsScreen> {
         index: 2,
         child: SectionTitle('Badges ($unlocked/${d.badges.length})'),
       ),
+      const SizedBox(height: 8),
+      Wrap(spacing: 8, children: [
+        for (final f in const ['All', 'Unlocked', 'Locked'])
+          ChoiceChip(
+            label: Text(f),
+            selected: _show == f,
+            onSelected: (_) => setState(() => _show = f),
+          ),
+      ]),
       const SizedBox(height: 12),
       GridView.builder(
         shrinkWrap: true,
         physics: const NeverScrollableScrollPhysics(),
-        itemCount: d.badges.length,
+        itemCount: shown.length,
         gridDelegate: const SliverGridDelegateWithFixedCrossAxisCount(
           crossAxisCount: 2,
           crossAxisSpacing: 12,
           mainAxisSpacing: 12,
-          mainAxisExtent: 176,
+          mainAxisExtent: 190,
         ),
         itemBuilder: (_, i) => FadeSlideIn(
           index: 3 + (i < 4 ? i : 4),
-          child: _badgeCard(d.badges[i]),
+          child: _badgeCard(shown[i]),
         ),
       ),
     ];
@@ -339,46 +352,78 @@ class _AchievementsScreenState extends State<AchievementsScreen> {
     );
   }
 
-  Widget _badgeCard(AchievementBadge b) {
+  static const _tierNames = ['Bronze', 'Silver', 'Gold'];
+  static const _tierColors = [
+    [Color(0xFFE09A62), Color(0xFF9C5428)],
+    [Color(0xFFB7C6DA), Color(0xFF66788F)],
+    [Color(0xFFFFD34E), Color(0xFFD98A00)],
+  ];
+
+  Widget _medal(AchievementBadge b, double size) {
+    final colors = _tierColors[b.tier.clamp(0, 2).toInt()];
     return Container(
-      padding: const EdgeInsets.all(14),
-      decoration: cardDeco(),
-      child: Column(
-        crossAxisAlignment: CrossAxisAlignment.start,
-        children: [
-          Stack(
-            clipBehavior: Clip.none,
-            children: [
-              Container(
-                width: 48,
-                height: 48,
-                decoration: BoxDecoration(
-                  shape: BoxShape.circle,
-                  gradient: b.unlocked ? AppColors.brandGradient : null,
-                  color: b.unlocked ? null : AppColors.softBlue2,
-                ),
-                child: Icon(iconForKey(b.iconKey),
-                    size: 26,
-                    color: b.unlocked ? Colors.white : AppColors.textGrey),
-              ),
-              if (!b.unlocked)
-                Positioned(
-                  right: -4,
-                  bottom: -4,
-                  child: Container(
-                    padding: const EdgeInsets.all(3),
-                    decoration: BoxDecoration(
-                      color: AppColors.surface,
-                      shape: BoxShape.circle,
-                      border: Border.all(color: AppColors.softBlue),
-                    ),
-                    child: Icon(Icons.lock_rounded,
-                        size: 12, color: AppColors.textGrey),
-                  ),
-                ),
-            ],
-          ),
-          const SizedBox(height: 10),
+      width: size,
+      height: size,
+      decoration: ShapeDecoration(
+        shape: const StarBorder.polygon(sides: 6, pointRounding: 0.25),
+        gradient: LinearGradient(
+          begin: Alignment.topLeft,
+          end: Alignment.bottomRight,
+          colors: b.unlocked
+              ? colors
+              : [AppColors.softBlue2, AppColors.softBlue],
+        ),
+      ),
+      child: Icon(b.unlocked ? iconForKey(b.iconKey) : Icons.lock_rounded,
+          size: size * 0.45,
+          color: b.unlocked ? Colors.white : AppColors.textGrey),
+    );
+  }
+
+  void _showBadge(AchievementBadge b) {
+    showModalBottomSheet<void>(
+      context: context,
+      backgroundColor: AppColors.surface,
+      builder: (_) => SafeArea(
+        child: Padding(
+          padding: const EdgeInsets.all(24),
+          child: Column(mainAxisSize: MainAxisSize.min, children: [
+            TweenAnimationBuilder<double>(
+              tween: Tween<double>(begin: 0.4, end: 1),
+              duration: const Duration(milliseconds: 600),
+              curve: Curves.elasticOut,
+              builder: (_, v, child) => Transform.scale(scale: v, child: child),
+              child: _medal(b, 120),
+            ),
+            const SizedBox(height: 14),
+            Text(b.title, style: headingStyle(size: 20)),
+            Text('${_tierNames[b.tier.clamp(0, 2).toInt()]} badge',
+                style: TextStyle(color: AppColors.textGrey)),
+            const SizedBox(height: 8),
+            Text(b.description,
+                textAlign: TextAlign.center,
+                style: TextStyle(color: AppColors.navy)),
+            const SizedBox(height: 14),
+            AnimatedProgressBar(value: b.progress),
+            const SizedBox(height: 6),
+            Text(b.unlocked ? 'Unlocked' : '${(b.progress * 100).round()}% there',
+                style: const TextStyle(
+                    color: AppColors.primary, fontWeight: FontWeight.w800)),
+          ]),
+        ),
+      ),
+    );
+  }
+
+  Widget _badgeCard(AchievementBadge b) {
+    return Pressable(
+      onTap: () => _showBadge(b),
+      child: Container(
+        padding: const EdgeInsets.all(12),
+        decoration: cardDeco(),
+        child: Column(children: [
+          _medal(b, 72),
+          const SizedBox(height: 8),
           Text(b.title,
               maxLines: 1,
               overflow: TextOverflow.ellipsis,
@@ -387,35 +432,12 @@ class _AchievementsScreenState extends State<AchievementsScreen> {
           Text(b.description,
               maxLines: 2,
               overflow: TextOverflow.ellipsis,
+              textAlign: TextAlign.center,
               style: TextStyle(
                   fontSize: 12, height: 1.3, color: AppColors.textGrey)),
           const Spacer(),
-          if (b.unlocked)
-            const Row(
-              children: [
-                Icon(Icons.check_circle_rounded,
-                    size: 15, color: AppColors.primary),
-                SizedBox(width: 4),
-                Text('Unlocked',
-                    style: TextStyle(
-                        fontSize: 12,
-                        fontWeight: FontWeight.w700,
-                        color: AppColors.primary)),
-              ],
-            )
-          else
-            Row(
-              children: [
-                Expanded(child: AnimatedProgressBar(value: b.progress, minHeight: 5)),
-                const SizedBox(width: 8),
-                Text('${(b.progress * 100).round()}%',
-                    style: TextStyle(
-                        fontSize: 11.5,
-                        fontWeight: FontWeight.w700,
-                        color: AppColors.navy)),
-              ],
-            ),
-        ],
+          AnimatedProgressBar(value: b.progress, minHeight: 5),
+        ]),
       ),
     );
   }

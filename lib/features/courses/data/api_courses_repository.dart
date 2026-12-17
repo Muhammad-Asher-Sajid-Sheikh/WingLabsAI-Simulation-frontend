@@ -290,7 +290,53 @@ class ApiCoursesRepository implements CoursesRepository {
       double p(num value, num goal) =>
           goal <= 0 ? 0.0 : (value / goal).clamp(0.0, 1.0).toDouble();
 
+      // Quiz history se (purane se naye tak) naye badges.
+      final done = quizzes
+          .whereType<Map>()
+          .where((q) => q['submitted'] == true && ((q['total'] as num?) ?? 0) > 0)
+          .toList()
+        ..sort((a, b) => (a['attempt_id'] as num).compareTo(b['attempt_id'] as num));
+      int correct = 0, answered = 0, perfect = 0, hard = 0, expert = 0;
+      int run = 0, bestRun = 0;
+      bool low = false, comeback = false;
+      final subjects = <Object?>{};
+      for (final q in done) {
+        final sc = (q['score'] as num).toInt();
+        final tot = (q['total'] as num).toInt();
+        final level = ((q['difficulty'] as num?) ?? 1).toInt();
+        final ratio = sc / tot;
+        correct += sc;
+        answered += tot;
+        subjects.add(q['course_id']);
+        if (sc == tot && tot >= 3) perfect++;
+        if (level >= 4 && ratio >= 0.7) hard++;
+        if (level >= 5 && ratio >= 0.8) expert++;
+        run = ratio >= 0.8 ? run + 1 : 0;
+        if (run > bestRun) bestRun = run;
+        if (ratio < 0.5) low = true;
+        if (low && ratio >= 0.8) comeback = true;
+      }
+      AchievementBadge badge(String id, String title, String description,
+              String icon, int tier, int value, int goal) =>
+          AchievementBadge(
+              id: id,
+              title: title,
+              description: description,
+              iconKey: icon,
+              tier: tier,
+              unlocked: value >= goal,
+              progress: p(value, goal));
+
       final badges = [
+        badge('n1', 'Sharp Shooter', 'Get a perfect quiz score', 'compass', 0, perfect, 1),
+        badge('n2', 'Flawless Five', 'Get 5 perfect scores', 'compass', 2, perfect, 5),
+        badge('n3', 'Hard Mode', 'Score 70%+ on a level 4 quiz', 'engine', 1, hard, 1),
+        badge('n4', 'Expert Slayer', 'Score 80%+ on 3 level 5 quizzes', 'rocket', 2, expert, 3),
+        badge('n5', 'Question Hunter', 'Answer 50 questions correctly', 'speed', 1, correct, 50),
+        badge('n6', 'Fresh Explorer', 'Face 200 new questions', 'air', 2, answered, 200),
+        badge('n7', 'Hot Streak', '3 quizzes in a row at 80%+', 'fire', 1, bestRun, 3),
+        badge('n8', 'Comeback', 'Bounce from under 50% to 80%+', 'jet', 0, comeback ? 1 : 0, 1),
+        badge('n9', 'All-Rounder', 'Take quizzes in 3 courses', 'structures', 1, subjects.length, 3),
         AchievementBadge(
             id: 'b1',
             title: 'First Page',

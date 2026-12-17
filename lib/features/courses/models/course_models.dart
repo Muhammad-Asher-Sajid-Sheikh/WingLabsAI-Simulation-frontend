@@ -213,7 +213,11 @@ class AchievementBadge {
   /// 0.0 - 1.0 (locked badge ki progress)
   final double progress;
 
+  /// 0 = bronze, 1 = silver, 2 = gold
+  final int tier;
+
   const AchievementBadge({
+    this.tier = 0,
     required this.id,
     required this.title,
     required this.description,
@@ -225,6 +229,7 @@ class AchievementBadge {
   factory AchievementBadge.fromJson(Map<String, dynamic> j) =>
       AchievementBadge(
         id: j['id'].toString(),
+        tier: ((j['tier'] as num?) ?? 0).toInt(),
         title: j['title'] as String,
         description: (j['description'] as String?) ?? '',
         iconKey: (j['icon'] as String?) ?? 'trophy',

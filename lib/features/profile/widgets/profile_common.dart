@@ -4,6 +4,7 @@ import '../../../core/constants/app_colors.dart';
 import '../../../core/routes/app_routes.dart';
 import '../../../core/widgets/background_blobs.dart';
 import '../../auth/data/auth_service.dart';
+import '../../puzzle/data/puzzle_service.dart';
 import '../../home/widgets/home_common.dart';
 import '../../home/widgets/home_interactive.dart';
 
@@ -309,6 +310,7 @@ Future<void> confirmAndLogout(BuildContext context) async {
   if (!ok || !context.mounted) return;
   HapticFeedback.mediumImpact();
   await AuthService.repo.logout();
+  PuzzleService.reset();
   if (!context.mounted) return;
   Navigator.of(context, rootNavigator: true)
       .pushNamedAndRemoveUntil(AppRoutes.login, (route) => false);

@@ -2,8 +2,9 @@ import 'package:flutter/material.dart';
 import '../../../core/constants/app_colors.dart';
 import '../../home/widgets/home_common.dart';
 import '../../home/widgets/home_interactive.dart';
-import '../../home/widgets/progress_ring.dart';
 import '../models/course_models.dart';
+import '../../quiz/quiz_screen.dart';
+import '../study_lab_screen.dart';
 
 /// Chhota level badge: Beginner / Intermediate / Advanced.
 class LevelPill extends StatelessWidget {
@@ -46,7 +47,16 @@ class MetaItem extends StatelessWidget {
   }
 }
 
-/// Course library ki list wali row.
+/// Har course ka apna rang (icon ke hisaab se).
+const List<List<Color>> _covers = [
+  [Color(0xFF0F5BD8), Color(0xFF3C8CFF)],
+  [Color(0xFF5B34C9), Color(0xFF8A5CF6)],
+  [Color(0xFF0B7A6B), Color(0xFF16A891)],
+  [Color(0xFFB4462B), Color(0xFFE5763F)],
+  [Color(0xFF172554), Color(0xFF3B5BA9)],
+];
+
+/// Course library ka card: rangeen cover + seedhe action buttons.
 class CourseCard extends StatelessWidget {
   final Course course;
   final VoidCallback onTap;
@@ -61,107 +71,129 @@ class CourseCard extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final c = course;
+    final colors =
+        _covers[c.iconKey.codeUnits.fold<int>(0, (x, y) => x + y) % _covers.length];
+    void push(Widget screen) =>
+        Navigator.of(context).push(MaterialPageRoute(builder: (_) => screen));
+
+    Widget tool(IconData icon, String tip, Widget screen) => IconButton(
+          tooltip: tip,
+          onPressed: () => push(screen),
+          icon: Icon(icon, color: colors[1]),
+          style: IconButton.styleFrom(backgroundColor: AppColors.softBlue2),
+        );
+
     return Pressable(
       onTap: onTap,
-      scale: 0.985,
+      scale: 0.98,
       child: Container(
-        padding: const EdgeInsets.fromLTRB(14, 14, 6, 14),
+        clipBehavior: Clip.antiAlias,
         decoration: cardDeco(),
-        child: Row(
+        child: Column(
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
             Container(
-              width: 62,
-              height: 62,
-              decoration: BoxDecoration(
-                color: AppColors.softBlue2,
-                borderRadius: BorderRadius.circular(18),
-              ),
-              child: Icon(iconForKey(c.iconKey),
-                  size: 32, color: AppColors.primary),
-            ),
-            const SizedBox(width: 12),
-            Expanded(
-              child: Column(
-                crossAxisAlignment: CrossAxisAlignment.start,
+              decoration:
+                  BoxDecoration(gradient: LinearGradient(colors: colors)),
+              child: Stack(
                 children: [
-                  Row(
-                    children: [
-                      LevelPill(c.level),
-                      if (c.completed) ...[
-                        const SizedBox(width: 6),
-                        const Icon(Icons.verified_rounded,
-                            size: 16, color: AppColors.primary),
-                      ],
-                    ],
+                  Positioned(
+                    right: -10,
+                    bottom: -18,
+                    child: Icon(iconForKey(c.iconKey),
+                        size: 110, color: Colors.white.withAlpha(45)),
                   ),
-                  const SizedBox(height: 6),
-                  Text(c.title,
-                      maxLines: 2,
-                      overflow: TextOverflow.ellipsis,
-                      style: headingStyle(size: 15.5, height: 1.25)),
-                  const SizedBox(height: 3),
-                  Text(c.description,
-                      maxLines: 2,
-                      overflow: TextOverflow.ellipsis,
-                      style: TextStyle(
-                          fontSize: 12.5,
-                          height: 1.3,
-                          color: AppColors.textGrey)),
-                  const SizedBox(height: 8),
-                  Wrap(
-                    spacing: 10,
-                    runSpacing: 2,
-                    children: [
-                      MetaItem(Icons.schedule_rounded, c.durationLabel),
-                      MetaItem(
-                          Icons.play_circle_outline_rounded,
-                          '${c.lessonCount} lessons'),
-                      if (c.rating > 0)
-                        MetaItem(Icons.star_rounded, '${c.rating}'),
-                    ],
+                  Padding(
+                    padding: const EdgeInsets.fromLTRB(16, 6, 6, 16),
+                    child: Column(
+                      crossAxisAlignment: CrossAxisAlignment.start,
+                      children: [
+                        Row(
+                          children: [
+                            Text(c.completed ? '${c.level}, completed' : c.level,
+                                style: const TextStyle(
+                                    color: Colors.white,
+                                    fontSize: 12.5,
+                                    fontWeight: FontWeight.w700)),
+                            const Spacer(),
+                            IconButton(
+                              tooltip: 'Save course',
+                              onPressed: onBookmark,
+                              icon: Icon(
+                                  c.isBookmarked
+                                      ? Icons.bookmark_rounded
+                                      : Icons.bookmark_border_rounded,
+                                  color: Colors.white),
+                            ),
+                          ],
+                        ),
+                        Padding(
+                          padding: const EdgeInsets.only(right: 56),
+                          child: Text(c.title,
+                              maxLines: 2,
+                              overflow: TextOverflow.ellipsis,
+                              style: headingStyle(
+                                  size: 19,
+                                  height: 1.25,
+                                  color: Colors.white,
+                                  weight: FontWeight.w800)),
+                        ),
+                      ],
+                    ),
                   ),
                 ],
               ),
             ),
-            Column(
-              children: [
-                GestureDetector(
-                  behavior: HitTestBehavior.opaque,
-                  onTap: onBookmark,
-                  child: Padding(
-                    padding: const EdgeInsets.all(8),
-                    child: Icon(
-                      c.isBookmarked
-                          ? Icons.bookmark_rounded
-                          : Icons.bookmark_border_rounded,
-                      size: 24,
-                      color: c.isBookmarked
-                          ? AppColors.primary
-                          : AppColors.textGrey,
-                    ),
-                  ),
-                ),
-                const SizedBox(height: 6),
-                if (c.started)
-                  Stack(
-                    alignment: Alignment.center,
-                    children: [
-                      ProgressRing(value: c.progress, size: 42),
-                      Text('${(c.progress * 100).round()}',
+            Padding(
+              padding: const EdgeInsets.fromLTRB(16, 12, 12, 12),
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  Text(c.description,
+                      maxLines: 2,
+                      overflow: TextOverflow.ellipsis,
+                      style: TextStyle(
+                          fontSize: 13,
+                          height: 1.4,
+                          color: AppColors.textGrey)),
+                  const SizedBox(height: 10),
+                  Wrap(spacing: 12, runSpacing: 4, children: [
+                    MetaItem(Icons.schedule_rounded, c.durationLabel),
+                    MetaItem(Icons.play_circle_outline_rounded,
+                        '${c.lessonCount} lessons'),
+                    if (c.rating > 0)
+                      MetaItem(Icons.star_rounded, '${c.rating}'),
+                  ]),
+                  if (c.started) ...[
+                    const SizedBox(height: 10),
+                    Row(children: [
+                      Expanded(child: AnimatedProgressBar(value: c.progress)),
+                      const SizedBox(width: 8),
+                      Text('${(c.progress * 100).round()}%',
                           style: TextStyle(
-                              fontSize: 11.5,
                               fontWeight: FontWeight.w800,
                               color: AppColors.navy)),
-                    ],
-                  )
-                else
-                  Padding(
-                    padding: const EdgeInsets.only(right: 8),
-                    child: Icon(Icons.chevron_right_rounded,
-                        color: AppColors.textGrey, size: 26),
-                  ),
-              ],
+                    ]),
+                  ],
+                  const SizedBox(height: 10),
+                  Row(children: [
+                    Expanded(
+                      child: FilledButton(
+                        onPressed: onTap,
+                        style: FilledButton.styleFrom(
+                            backgroundColor: colors[0],
+                            foregroundColor: Colors.white),
+                        child: Text(c.started ? 'Continue' : 'Start course'),
+                      ),
+                    ),
+                    const SizedBox(width: 6),
+                    tool(Icons.quiz_rounded, 'AI quiz',
+                        QuizScreen(courseSlug: c.id, title: c.title)),
+                    tool(Icons.science_rounded, 'Study Lab',
+                        StudyLabScreen(courseSlug: c.id, courseTitle: c.title)),
+                  ]),
+                ],
+              ),
             ),
           ],
         ),

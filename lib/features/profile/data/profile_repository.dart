@@ -44,4 +44,9 @@ abstract class ProfileRepository {
     required String currentPassword,
     required String newPassword,
   });
+
+  /// ENDPOINT: GET /progress/activity?days=7
+  /// Response: [ { "day": "2026-12-17", "points": 6 } ] (purana pehle, aaj aakhir mein)
+  /// Profile ka "This week" strip isse banta hai.
+  Future<List<DayActivity>> getWeekActivity();
 }

@@ -29,6 +29,9 @@ class LevelInfo {
     'Expert',
   ];
 
+  /// Level ke naam (profile ki level journey inhein dikhati hai).
+  static List<String> get titles => _titles;
+
   factory LevelInfo.fromPoints(int points) {
     final p = points < 0 ? 0 : points;
     final level = p ~/ kPointsPerLevel + 1;
@@ -198,6 +201,23 @@ class AppSettings {
         'quiz_reminders': quizReminders,
         'theme': theme,
       };
+}
+
+/// Aik din ki activity (us din kitne points kamaye). Week strip ke liye.
+class DayActivity {
+  final DateTime day;
+  final int points;
+  const DayActivity({required this.day, required this.points});
+
+  bool get active => points > 0;
+
+  factory DayActivity.fromJson(Map<String, dynamic> j) {
+    final d = DateTime.tryParse('${j['day']}') ?? DateTime.now();
+    return DayActivity(
+      day: DateTime(d.year, d.month, d.day),
+      points: (j['points'] as num?)?.toInt() ?? 0,
+    );
+  }
 }
 
 /// Profile ka koi bhi error (network, server, galat password...).
