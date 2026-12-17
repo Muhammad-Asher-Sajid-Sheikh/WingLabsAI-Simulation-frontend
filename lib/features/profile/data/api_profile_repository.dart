@@ -113,4 +113,18 @@ class ApiProfileRepository implements ProfileRepository {
     throw const ProfileException(
         'Changing the password is not available yet. It will come with a backend update.');
   }
+
+  @override
+  Future<List<DayActivity>> getWeekActivity() async {
+    try {
+      final r = await _api.get('/progress/activity', query: {'days': '7'});
+      if (r is! List) return const [];
+      return r
+          .whereType<Map>()
+          .map((e) => DayActivity.fromJson(Map<String, dynamic>.from(e)))
+          .toList();
+    } on ApiException catch (e) {
+      throw ProfileException(e.message);
+    }
+  }
 }

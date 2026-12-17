@@ -369,6 +369,8 @@ class _QuizScreenState extends State<QuizScreen> {
               ),
               const SizedBox(height: 8),
               _progressDots(),
+              const SizedBox(height: 10),
+              _levelMeter((q['difficulty'] as num?)?.toInt() ?? 1),
             ],
           ),
         ),
@@ -563,7 +565,35 @@ class _QuizScreenState extends State<QuizScreen> {
 
   // ---------------- result ----------------
 
+  Widget _levelMeter(int level) {
+    const names = ['Beginner', 'Learner', 'Intermediate', 'Advanced', 'Expert'];
+    final l = level.clamp(1, 5).toInt();
+    return Row(children: [
+      for (int i = 1; i <= 5; i++)
+        AnimatedContainer(
+          duration: const Duration(milliseconds: 300),
+          width: 18,
+          height: 6,
+          margin: const EdgeInsets.only(right: 4),
+          decoration: BoxDecoration(
+            color: i <= l ? (l >= 4 ? _amber : AppColors.primary) : AppColors.softBlue,
+            borderRadius: BorderRadius.circular(3),
+          ),
+        ),
+      const SizedBox(width: 6),
+      Text('${names[l - 1]} question',
+          style: TextStyle(fontSize: 12.5, color: AppColors.textGrey)),
+    ]);
+  }
+
   Widget _resultView(Map<String, dynamic> r) {
+    final was = (r['difficulty'] as num?)?.toInt() ?? 1;
+    final next = (r['next_difficulty'] as num?)?.toInt() ?? was;
+    final levelNote = next > was
+        ? 'Level up! Your next quiz is level $next of 5.'
+        : next < was
+            ? 'Your next quiz is level $next of 5, to build confidence.'
+            : 'Your next quiz stays at level $next of 5.';
     final score = (r['score'] as num?)?.toInt() ?? 0;
     final total = (r['total'] as num?)?.toInt() ?? 0;
     final percent = (r['percent'] as num?)?.toInt() ??
@@ -654,6 +684,11 @@ class _QuizScreenState extends State<QuizScreen> {
             ),
           ),
         ),
+        const SizedBox(height: 14),
+        Text(levelNote,
+            textAlign: TextAlign.center,
+            style: TextStyle(
+                fontWeight: FontWeight.w800, color: AppColors.navy)),
         const SizedBox(height: 14),
         FadeSlideIn(
           index: 1,

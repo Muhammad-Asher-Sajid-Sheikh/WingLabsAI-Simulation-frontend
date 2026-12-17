@@ -18,6 +18,11 @@ class _Feature {
 }
 
 const List<_Feature> _features = [
+  _Feature(Icons.flight_takeoff_rounded, 'AI Simulation', 'Fly and get scored'),
+  _Feature(Icons.record_voice_over_rounded, 'Reverse Teacher', 'You teach the AI'),
+  _Feature(Icons.science_rounded, 'AI Study Lab', 'Debate, maps & cards'),
+  _Feature(Icons.rocket_launch_rounded, 'Project Lab', 'Build real projects'),
+  _Feature(Icons.extension_rounded, 'Daily Puzzle', 'A new one every day'),
   _Feature(Icons.menu_book_rounded, 'AI Notes', 'W3Schools-style lessons'),
   _Feature(Icons.quiz_rounded, 'AI Quizzes', 'Fresh MCQs every test'),
   _Feature(Icons.lightbulb_rounded, 'Explain Smart', 'Analogy & examples'),
