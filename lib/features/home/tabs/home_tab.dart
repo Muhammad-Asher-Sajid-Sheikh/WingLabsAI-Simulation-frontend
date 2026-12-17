@@ -12,6 +12,7 @@ import '../../projects/project_lab_screen.dart';
 import '../../puzzle/data/puzzle_service.dart';
 import '../../puzzle/widgets/puzzle_home_card.dart';
 import '../../quiz/quiz_screen.dart';
+import '../../time_travel/widgets/time_travel_home_card.dart';
 import '../data/home_service.dart';
 import '../models/home_models.dart';
 import '../widgets/add_task_sheet.dart';
@@ -474,6 +475,10 @@ class _HomeTabState extends State<HomeTab> {
             ],
           ),
         ),
+        const SizedBox(height: 18),
+
+        // time travel learning
+        const FadeSlideIn(index: 1, child: TimeTravelHomeCard()),
         const SizedBox(height: 18),
 
         // daily puzzle (sab ke liye roz ek)
