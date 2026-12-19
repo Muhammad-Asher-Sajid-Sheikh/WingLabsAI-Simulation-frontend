@@ -1,3 +1,4 @@
+import 'package:google_sign_in/google_sign_in.dart';
 import '../../../core/api/api_client.dart';
 import '../models/auth_user.dart';
 import 'auth_repository.dart';
@@ -5,10 +6,17 @@ import 'auth_repository.dart';
 /// Asli backend se auth (FastAPI):
 ///   POST /auth/register, POST /auth/login -> {access_token}
 ///   GET  /profile -> naam, email
-/// Google sign-in aur password reset ke endpoints backend mein abhi nahi hain.
+///   POST /auth/google {id_token}, POST /auth/forgot-password {email},
+///   POST /auth/reset-password {token, new_password}
+///
+/// Google ke liye: flutter run --dart-define=GOOGLE_CLIENT_ID=<web client id>
+/// (wahi ID jo backend ki .env mein GOOGLE_CLIENT_ID hai).
 class ApiAuthRepository implements AuthRepository {
   final ApiClient _api = ApiClient.instance;
   AuthUser? _current;
+
+  static const String _googleClientId = String.fromEnvironment('GOOGLE_CLIENT_ID');
+  static Future<void>? _googleInit;
 
   @override
   AuthUser? get currentUser => _current;
@@ -61,18 +69,66 @@ class ApiAuthRepository implements AuthRepository {
     }
   }
 
+  /// Google se id_token lo (account picker khulta hai).
+  Future<String> _googleIdToken() async {
+    if (_googleClientId.isEmpty) {
+      throw const AuthException(
+          'Google sign-in is not set up yet (missing GOOGLE_CLIENT_ID).');
+    }
+    try {
+      _googleInit ??= GoogleSignIn.instance
+          .initialize(serverClientId: _googleClientId);
+      await _googleInit;
+      final account = await GoogleSignIn.instance.authenticate();
+      final idToken = account.authentication.idToken;
+      if (idToken == null || idToken.isEmpty) {
+        throw const AuthException('Google did not return a sign-in token.');
+      }
+      return idToken;
+    } on GoogleSignInException catch (e) {
+      if (e.code == GoogleSignInExceptionCode.canceled) {
+        throw const AuthException('Google sign-in was cancelled.');
+      }
+      throw AuthException(
+          'Google failed: ${e.code.name} | ${e.description ?? ''}');
+    }
+  }
+
   @override
   Future<AuthUser> signInWithGoogle() async {
-    // TODO(backend): Google login endpoint abhi nahi hai.
-    throw const AuthException(
-        'Google sign-in is not available yet. Please use email and password.');
+    final idToken = await _googleIdToken();
+    try {
+      final r = (await _api.post('/auth/google', body: {
+        'id_token': idToken,
+      })) as Map<String, dynamic>;
+      await _api.setToken(r['access_token'] as String);
+      return await _loadUser();
+    } on ApiException catch (e) {
+      throw AuthException(e.message);
+    }
   }
 
   @override
   Future<void> sendPasswordReset(String email) async {
-    // TODO(backend): password reset endpoint abhi nahi hai.
-    throw const AuthException(
-        'Password reset is not available yet. Please contact support.');
+    try {
+      await _api.post('/auth/forgot-password',
+          body: {'email': email.trim().toLowerCase()});
+    } on ApiException catch (e) {
+      throw AuthException(e.message);
+    }
+  }
+
+  @override
+  Future<void> resetPassword({
+    required String token,
+    required String newPassword,
+  }) async {
+    try {
+      await _api.post('/auth/reset-password',
+          body: {'token': token.trim(), 'new_password': newPassword});
+    } on ApiException catch (e) {
+      throw AuthException(e.message);
+    }
   }
 
   @override

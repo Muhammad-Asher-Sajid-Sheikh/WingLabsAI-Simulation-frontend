@@ -1,6 +1,7 @@
 import 'dart:math' as math;
 import 'package:flutter/material.dart';
 import '../../../core/constants/app_colors.dart';
+import '../../../core/widgets/voice_input.dart';
 import '../data/home_service.dart';
 import '../models/home_models.dart';
 
@@ -165,6 +166,7 @@ class _AiChatSheetState extends State<_AiChatSheet> {
                           ),
                         ),
                       ),
+                      VoiceMicButton(controller: _input),
                       IconButton(
                         onPressed: _thinking ? null : () => _send(_input.text),
                         icon: Icon(Icons.send_rounded,

@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import '../../../core/constants/app_colors.dart';
+import '../../../core/widgets/voice_input.dart';
 import '../models/home_models.dart';
 
 /// Subjects / durations ki list - badalni ho to sirf yahan badlo.
@@ -112,6 +113,13 @@ class _AddTaskSheetState extends State<_AddTaskSheet> {
                   decoration: InputDecoration(
                     hintText: 'e.g. Revise Bernoulli equation',
                     counterText: '',
+                    suffixIcon: VoiceMicButton(
+                      controller: _title,
+                      maxLength: 60,
+                      onChanged: () {
+                        if (mounted) setState(() {});
+                      },
+                    ),
                     filled: true,
                     fillColor: AppColors.softBlue2,
                     contentPadding: const EdgeInsets.symmetric(

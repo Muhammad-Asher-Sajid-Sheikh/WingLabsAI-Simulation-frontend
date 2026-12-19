@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import '../../../core/api/api_client.dart';
+import '../../../core/widgets/voice_input.dart';
 import '../../../core/constants/app_colors.dart';
 import 'explain_sheet.dart';
 import 'lab_api.dart';
@@ -231,6 +232,7 @@ class _ConceptMapScreenState extends State<ConceptMapScreen> {
               hintText: 'Focus on a topic (optional)',
               hintStyle: TextStyle(color: AppColors.textGrey),
               prefixIcon: Icon(Icons.search_rounded, color: AppColors.textGrey),
+              suffixIcon: VoiceMicButton(controller: _topic, color: m.color),
               filled: true,
               fillColor: AppColors.surface,
               contentPadding: const EdgeInsets.symmetric(vertical: 12),

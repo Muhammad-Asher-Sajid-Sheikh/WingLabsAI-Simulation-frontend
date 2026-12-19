@@ -72,6 +72,14 @@ class MockAuthRepository implements AuthRepository {
   }
 
   @override
+  Future<void> resetPassword({
+    required String token,
+    required String newPassword,
+  }) async {
+    await Future.delayed(_delay);
+  }
+
+  @override
   Future<void> logout() async {
     _current = null;
   }

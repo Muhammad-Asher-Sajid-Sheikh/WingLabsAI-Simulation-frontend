@@ -1,6 +1,9 @@
 import 'package:flutter/material.dart';
 import '../../../core/constants/app_colors.dart';
 
+/// Google login abhi band hai. Chalana ho to build mein --dart-define=SHOW_GOOGLE=true do.
+const bool kShowGoogleLogin = bool.fromEnvironment('SHOW_GOOGLE');
+
 /// "Continue with Google" button (sirf Google, Apple nahi).
 class GoogleButton extends StatelessWidget {
   final VoidCallback? onPressed;

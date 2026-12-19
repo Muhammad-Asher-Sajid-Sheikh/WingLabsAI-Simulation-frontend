@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import '../../core/constants/app_colors.dart';
+import '../../core/widgets/voice_input.dart';
 import '../../core/widgets/background_blobs.dart';
 import '../home/data/home_service.dart';
 import '../home/widgets/home_common.dart';
@@ -310,9 +311,11 @@ class _CoursesTabState extends State<CoursesTab> {
                 hintText: 'Search courses...',
                 hintStyle: TextStyle(color: AppColors.textGrey),
                 prefixIcon: Icon(Icons.search_rounded, color: AppColors.textGrey),
-                suffixIcon: _query.isEmpty
-                    ? null
-                    : IconButton(
+                suffixIcon: Row(
+                  mainAxisSize: MainAxisSize.min,
+                  children: [
+                    if (_query.isNotEmpty)
+                      IconButton(
                         icon: Icon(Icons.close_rounded,
                             size: 20, color: AppColors.textGrey),
                         onPressed: () {
@@ -320,6 +323,14 @@ class _CoursesTabState extends State<CoursesTab> {
                           setState(() => _query = '');
                         },
                       ),
+                    VoiceMicButton(
+                      controller: _search,
+                      onChanged: () {
+                        if (mounted) setState(() => _query = _search.text);
+                      },
+                    ),
+                  ],
+                ),
                 border: InputBorder.none,
                 contentPadding: const EdgeInsets.symmetric(vertical: 14),
               ),

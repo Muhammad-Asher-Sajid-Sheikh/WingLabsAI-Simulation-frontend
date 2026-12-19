@@ -16,17 +16,16 @@ class ApiConfig {
 
   static const String _override = String.fromEnvironment('API_BASE');
 
+  /// Render par live backend. Local PC par chalana ho to --dart-define=API_BASE=... do.
+  static const String _live = 'https://ryze-repo.onrender.com/api/v1';
+
   static String get baseUrl {
     if (_override.isNotEmpty) return _override;
-    if (!kIsWeb && defaultTargetPlatform == TargetPlatform.android) {
-      return 'http://10.0.2.2:8000/api/v1';
-    }
-    // 127.0.0.1: Windows par 'localhost' pehle IPv6 try karta hai (dheema).
-    if (!kIsWeb) return 'http://127.0.0.1:8000/api/v1';
-    return 'http://localhost:8000/api/v1';
+    return _live;
   }
 
-  static const Duration timeout = Duration(seconds: 30);
+  /// Render free plan so jaye to pehli request 30-60 sec leti hai, isliye 60.
+  static const Duration timeout = Duration(seconds: 60);
 
   /// AI endpoints (Gemini) aur quiz start mein kuch seconds lag sakte hain.
   static const Duration aiTimeout = Duration(seconds: 90);

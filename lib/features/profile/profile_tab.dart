@@ -10,7 +10,6 @@ import '../home/models/home_models.dart';
 import '../home/widgets/home_common.dart';
 import '../home/widgets/home_interactive.dart';
 import '../home/widgets/stat_sheets.dart';
-import '../puzzle/daily_puzzle_screen.dart';
 import '../puzzle/data/puzzle_service.dart';
 import '../puzzle/models/puzzle_models.dart';
 import 'data/profile_service.dart';
@@ -85,12 +84,6 @@ class _ProfileTabState extends State<ProfileTab> {
     PuzzleService.repo.getStats().then((s) {
       if (mounted) setState(() => _puzzle = s);
     }, onError: (_) {});
-  }
-
-  Future<void> _openPuzzle() async {
-    await Navigator.of(context)
-        .push(MaterialPageRoute(builder: (_) => const DailyPuzzleScreen()));
-    if (mounted) _load(silent: true); // points / stats badal sakte hain
   }
 
   Future<void> _openEdit() async {
@@ -227,11 +220,6 @@ class _ProfileTabState extends State<ProfileTab> {
         ),
         const SizedBox(height: 16),
         FadeSlideIn(index: i++, child: LevelJourneyCard(level: p.levelInfo)),
-        const SizedBox(height: 16),
-        FadeSlideIn(
-          index: i++,
-          child: PuzzleProfileCard(stats: _puzzle, onPlay: _openPuzzle),
-        ),
         const SizedBox(height: 16),
         FadeSlideIn(
             index: i++, child: AchievementsGrid(profile: p, puzzle: _puzzle)),

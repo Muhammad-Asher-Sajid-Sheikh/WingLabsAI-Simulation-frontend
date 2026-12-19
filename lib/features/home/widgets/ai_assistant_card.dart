@@ -1,6 +1,7 @@
 import 'dart:async';
 import 'package:flutter/material.dart';
 import '../../../core/constants/app_colors.dart';
+import '../../../core/widgets/voice_input.dart';
 import 'home_common.dart';
 import 'home_effects.dart';
 import 'home_interactive.dart';
@@ -167,6 +168,12 @@ class _AiAssistantCardState extends State<AiAssistantCard> {
                         ),
                     ],
                   ),
+                ),
+                VoiceMicButton(
+                  controller: _ctrl,
+                  onChanged: () {
+                    if (mounted) setState(() {});
+                  },
                 ),
                 IconButton(
                   onPressed: _submit,

@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import '../../../core/constants/app_colors.dart';
+import '../../../core/widgets/voice_input.dart';
 import '../../home/models/home_models.dart';
 import '../../home/widgets/add_task_sheet.dart' show kStudyDurations;
 import '../../home/widgets/home_common.dart';
@@ -297,6 +298,13 @@ class _ScheduleSheetState extends State<_ScheduleSheet> {
                     style: TextStyle(color: AppColors.navy),
                     decoration: InputDecoration(
                       counterText: '',
+                      suffixIcon: VoiceMicButton(
+                        controller: _title,
+                        maxLength: 60,
+                        onChanged: () {
+                          if (mounted) setState(() {});
+                        },
+                      ),
                       filled: true,
                       fillColor: AppColors.softBlue2,
                       contentPadding: const EdgeInsets.symmetric(
