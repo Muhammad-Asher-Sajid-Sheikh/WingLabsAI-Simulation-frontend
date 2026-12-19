@@ -80,9 +80,9 @@ class _LoginScreenState extends State<LoginScreen> {
     } on AuthException catch (e) {
       if (!mounted) return;
       showAuthMessage(context, e.message);
-    } catch (_) {
+    } catch (e) {
       if (!mounted) return;
-      showAuthMessage(context, 'Google sign-in failed. Please try again.');
+      showAuthMessage(context, 'Google failed: $e');
     } finally {
       if (mounted) setState(() => _googleLoading = false);
     }
@@ -182,13 +182,15 @@ class _LoginScreenState extends State<LoginScreen> {
                       loading: _loading,
                       onPressed: _login,
                     ),
-                    const SizedBox(height: 26),
-                    const OrDivider(),
-                    const SizedBox(height: 20),
-                    GoogleButton(
-                      loading: _googleLoading,
-                      onPressed: _busy ? null : _google,
-                    ),
+                    if (kShowGoogleLogin) ...[
+                      const SizedBox(height: 26),
+                      const OrDivider(),
+                      const SizedBox(height: 20),
+                      GoogleButton(
+                        loading: _googleLoading,
+                        onPressed: _busy ? null : _google,
+                      ),
+                    ],
                     const SizedBox(height: 28),
                     Center(
                       child: Wrap(

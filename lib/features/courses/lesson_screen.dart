@@ -8,6 +8,7 @@ import '../certificates/certificate_screen.dart';
 import '../quiz/quiz_screen.dart';
 import 'data/courses_service.dart';
 import 'widgets/ai_tools_sheet.dart';
+import 'widgets/listen_card.dart';
 import 'models/course_models.dart';
 
 /// Lesson player: backend se `GET /courses/pages/{id}` ka Markdown dikhata hai.
@@ -36,6 +37,7 @@ class _LessonScreenState extends State<LessonScreen> {
   bool _loading = true;
   bool _busy = false;
   final ScrollController _scroll = ScrollController();
+  final LessonSpeaker _speaker = LessonSpeaker();
 
   @override
   void initState() {
@@ -45,6 +47,7 @@ class _LessonScreenState extends State<LessonScreen> {
 
   @override
   void dispose() {
+    _speaker.dispose();
     _scroll.dispose();
     super.dispose();
   }
@@ -53,6 +56,7 @@ class _LessonScreenState extends State<LessonScreen> {
 
   Future<void> _load() async {
     _selected = '';
+    _speaker.stop();
     setState(() {
       _loading = true;
       _error = null;
@@ -276,6 +280,11 @@ class _LessonScreenState extends State<LessonScreen> {
             ),
           ),
           const SizedBox(height: 14),
+          ListenCard(
+            speaker: _speaker,
+            title: (p['title'] as String?) ?? '',
+            markdown: (p['content_md'] as String?) ?? '',
+          ),
           SelectionArea(
             onSelectionChanged: (s) {
               final t = s?.plainText.trim() ?? '';

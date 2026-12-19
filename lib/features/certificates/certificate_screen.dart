@@ -19,6 +19,23 @@ String _fmtDate(dynamic iso) {
   return '${d.day} ${_months[d.month - 1]} ${d.year}';
 }
 
+const _fullMonths = [
+  'January', 'February', 'March', 'April', 'May', 'June',
+  'July', 'August', 'September', 'October', 'November', 'December'
+];
+
+String _fmtLong(dynamic iso) {
+  final d = DateTime.tryParse('$iso')?.toLocal();
+  if (d == null) return '';
+  return '${d.day} ${_fullMonths[d.month - 1]} ${d.year}';
+}
+
+const _gold = Color(0xFFB8892B);
+const _goldDark = Color(0xFFA8741A);
+const _goldLight = Color(0xFFF6D469);
+const _ink = Color(0xFF2B2B2B);
+const _paperGrey = Color(0xFF555555);
+
 /// Ek course ka certificate: eligibility check -> issue (POST) -> card dikhao
 /// -> PDF download/open.
 class CertificateScreen extends StatefulWidget {
@@ -232,10 +249,21 @@ class _CertificateScreenState extends State<CertificateScreen> {
     final name = '${c['recipient_name'] ?? ''}';
     final course = '${c['course_title'] ?? widget.courseTitle}';
     final code = '${c['code'] ?? ''}';
-    final date = _fmtDate(c['issued_at']);
+    final date = _fmtLong(c['issued_at']);
+    final signers = ((c['signers'] as List?) ?? [])
+        .whereType<Map>()
+        .map((e) => Map<String, dynamic>.from(e))
+        .toList();
+
+    // Same look as the downloaded PDF: white paper, gold frame, medal, signers.
+    Widget goldLine() => Container(
+          height: 1.2,
+          width: 120,
+          color: _gold,
+        );
 
     return ListView(
-      padding: const EdgeInsets.fromLTRB(22, 8, 22, 28),
+      padding: const EdgeInsets.fromLTRB(18, 8, 18, 28),
       children: [
         Center(
           child: Text(
@@ -249,72 +277,146 @@ class _CertificateScreenState extends State<CertificateScreen> {
         ),
         const SizedBox(height: 18),
         Container(
-          padding: const EdgeInsets.all(4),
+          padding: const EdgeInsets.all(5),
           decoration: BoxDecoration(
-            gradient: AppColors.brandGradient,
-            borderRadius: BorderRadius.circular(26),
+            color: Colors.white,
+            border: Border.all(color: _gold, width: 3),
+            boxShadow: const [
+              BoxShadow(
+                  color: Color(0x22000000), blurRadius: 14, offset: Offset(0, 6)),
+            ],
           ),
           child: Container(
-            padding: const EdgeInsets.fromLTRB(20, 28, 20, 24),
+            padding: const EdgeInsets.fromLTRB(16, 22, 16, 18),
             decoration: BoxDecoration(
-              color: AppColors.surface,
-              borderRadius: BorderRadius.circular(22),
+              border: Border.all(color: _gold, width: 0.8),
             ),
             child: Column(
               children: [
-                const Icon(Icons.workspace_premium_rounded,
-                    size: 56, color: Color(0xFFF2B01C)),
+                const _Medal(),
                 const SizedBox(height: 10),
                 const Text(
-                  'CERTIFICATE OF COMPLETION',
-                  textAlign: TextAlign.center,
+                  'WINGLABS AI LMS',
                   style: TextStyle(
-                    fontSize: 14,
-                    letterSpacing: 1.6,
-                    fontWeight: FontWeight.w800,
-                    color: AppColors.primaryLight,
+                    fontSize: 11,
+                    letterSpacing: 2,
+                    fontWeight: FontWeight.w700,
+                    color: _gold,
                   ),
                 ),
-                const SizedBox(height: 20),
-                Text('This is to certify that',
-                    style: TextStyle(color: AppColors.textGrey, fontSize: 14)),
-                const SizedBox(height: 8),
-                Text(
-                  name,
+                const SizedBox(height: 6),
+                const Text(
+                  'CERTIFICATE',
                   textAlign: TextAlign.center,
                   style: TextStyle(
-                    fontSize: 26,
-                    fontWeight: FontWeight.w900,
-                    color: AppColors.navy,
+                    fontSize: 36,
+                    fontFamily: 'serif',
+                    letterSpacing: 1,
+                    color: _ink,
                   ),
                 ),
+                const Text(
+                  'OF COMPLETION',
+                  style: TextStyle(
+                    fontSize: 13,
+                    letterSpacing: 2,
+                    color: _ink,
+                  ),
+                ),
+                const SizedBox(height: 12),
+                Row(
+                  mainAxisAlignment: MainAxisAlignment.center,
+                  children: [
+                    goldLine(),
+                    const Padding(
+                      padding: EdgeInsets.symmetric(horizontal: 6),
+                      child: Icon(Icons.diamond, size: 12, color: _gold),
+                    ),
+                    goldLine(),
+                  ],
+                ),
+                const SizedBox(height: 16),
+                const Text('This certificate is proudly presented to',
+                    textAlign: TextAlign.center,
+                    style: TextStyle(color: _paperGrey, fontSize: 12.5)),
                 const SizedBox(height: 8),
-                Text('has successfully completed',
-                    style: TextStyle(color: AppColors.textGrey, fontSize: 14)),
+                FittedBox(
+                  fit: BoxFit.scaleDown,
+                  child: Text(
+                    name,
+                    maxLines: 1,
+                    style: const TextStyle(
+                      fontSize: 40,
+                      fontFamily: 'serif',
+                      fontStyle: FontStyle.italic,
+                      color: _gold,
+                    ),
+                  ),
+                ),
+                const SizedBox(height: 4),
+                Container(height: 1, color: _gold),
+                const SizedBox(height: 14),
+                const Text('for successfully completing the course',
+                    textAlign: TextAlign.center,
+                    style: TextStyle(color: _paperGrey, fontSize: 12.5)),
                 const SizedBox(height: 8),
                 Text(
                   course,
                   textAlign: TextAlign.center,
-                  style: TextStyle(
-                    fontSize: 19,
+                  style: const TextStyle(
+                    fontSize: 20,
                     height: 1.3,
-                    fontWeight: FontWeight.w800,
-                    color: AppColors.navy,
+                    fontWeight: FontWeight.w700,
+                    color: _ink,
                   ),
                 ),
-                const SizedBox(height: 22),
-                Divider(color: AppColors.softBlue),
                 const SizedBox(height: 8),
                 Text(
-                  'Issued $date',
-                  style: TextStyle(color: AppColors.textGrey, fontSize: 13.5),
+                  'Issued on $date',
+                  style: const TextStyle(color: _paperGrey, fontSize: 12),
                 ),
-                const SizedBox(height: 4),
+                if (signers.isNotEmpty) ...[
+                  const SizedBox(height: 22),
+                  Row(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: [
+                      for (final sg in signers)
+                        Expanded(
+                          child: Padding(
+                            padding: const EdgeInsets.symmetric(horizontal: 3),
+                            child: Column(
+                              children: [
+                                Container(height: 1, color: _gold),
+                                const SizedBox(height: 5),
+                                Text(
+                                  '${sg['name'] ?? ''}',
+                                  textAlign: TextAlign.center,
+                                  style: const TextStyle(
+                                    fontSize: 11,
+                                    fontWeight: FontWeight.w700,
+                                    color: _ink,
+                                  ),
+                                ),
+                                Text(
+                                  '${sg['role'] ?? ''}',
+                                  textAlign: TextAlign.center,
+                                  style: const TextStyle(
+                                      fontSize: 10, color: _paperGrey),
+                                ),
+                              ],
+                            ),
+                          ),
+                        ),
+                    ],
+                  ),
+                ],
+                const SizedBox(height: 16),
                 SelectableText(
-                  'ID: $code',
-                  style: TextStyle(
-                    color: AppColors.textGrey,
-                    fontSize: 13.5,
+                  'Certificate ID: $code',
+                  textAlign: TextAlign.center,
+                  style: const TextStyle(
+                    color: _paperGrey,
+                    fontSize: 11,
                     fontFamily: 'monospace',
                   ),
                 ),
@@ -330,6 +432,29 @@ class _CertificateScreenState extends State<CertificateScreen> {
           onPressed: _download,
         ),
       ],
+    );
+  }
+}
+
+/// Gold medal, like the one on the PDF.
+class _Medal extends StatelessWidget {
+  const _Medal();
+
+  @override
+  Widget build(BuildContext context) {
+    return Container(
+      width: 64,
+      height: 64,
+      decoration: const BoxDecoration(
+        shape: BoxShape.circle,
+        gradient: LinearGradient(
+          begin: Alignment.topLeft,
+          end: Alignment.bottomRight,
+          colors: [_goldDark, _goldLight, _goldDark, _goldLight],
+        ),
+      ),
+      child: const Icon(Icons.workspace_premium_rounded,
+          size: 38, color: Colors.white),
     );
   }
 }

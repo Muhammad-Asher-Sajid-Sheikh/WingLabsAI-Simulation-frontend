@@ -23,6 +23,17 @@ class AppTheme {
       scaffoldBackgroundColor:
           dark ? const Color(0xFF0B1020) : const Color(0xFFF8FAFF),
       canvasColor: dark ? const Color(0xFF151C30) : Colors.white,
+      // Snackbar ka text dono modes mein white (dark mode mein pehle black aata tha).
+      snackBarTheme: SnackBarThemeData(
+        backgroundColor:
+            dark ? const Color(0xFF2A3658) : const Color(0xFF0B1B3F),
+        contentTextStyle: const TextStyle(
+          color: Colors.white,
+          fontSize: 14,
+          fontWeight: FontWeight.w500,
+        ),
+        actionTextColor: AppColors.primaryLight,
+      ),
       bottomSheetTheme: const BottomSheetThemeData(
         backgroundColor: Colors.transparent,
         surfaceTintColor: Colors.transparent,

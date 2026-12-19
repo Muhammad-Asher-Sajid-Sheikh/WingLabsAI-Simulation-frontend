@@ -18,13 +18,18 @@ class TimeTravelApi {
   static Future<Json> start(String topic) async => Json.from(
       await _api.post('$_base/start', body: {'topic': topic}) as Map);
 
-  static Future<Json> submit(int sessionId, String answer, bool urdu) async =>
+  static Future<Json> submit(
+    int sessionId,
+    String answer,
+    bool urdu, [
+    String inputMode = 'text',
+  ]) async =>
       Json.from(await _api.post(
         '$_base/sessions/$sessionId/attempts',
         body: {
           'answer': answer,
           'language': urdu ? 'roman_urdu' : 'english',
-          'input_mode': 'text',
+          'input_mode': inputMode,
         },
         timeout: ApiConfig.aiTimeout,
       ) as Map);

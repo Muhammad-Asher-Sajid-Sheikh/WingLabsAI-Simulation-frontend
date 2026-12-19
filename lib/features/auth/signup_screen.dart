@@ -216,13 +216,15 @@ class _SignupScreenState extends State<SignupScreen> {
                       loading: _loading,
                       onPressed: _signUp,
                     ),
-                    const SizedBox(height: 26),
-                    const OrDivider(text: 'or sign up with'),
-                    const SizedBox(height: 20),
-                    GoogleButton(
-                      loading: _googleLoading,
-                      onPressed: _busy ? null : _google,
-                    ),
+                    if (kShowGoogleLogin) ...[
+                      const SizedBox(height: 26),
+                      const OrDivider(text: 'or sign up with'),
+                      const SizedBox(height: 20),
+                      GoogleButton(
+                        loading: _googleLoading,
+                        onPressed: _busy ? null : _google,
+                      ),
+                    ],
                     const SizedBox(height: 28),
                     Center(
                       child: Wrap(

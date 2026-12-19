@@ -109,9 +109,14 @@ class ApiProfileRepository implements ProfileRepository {
     required String currentPassword,
     required String newPassword,
   }) async {
-    // TODO(backend): change-password endpoint abhi nahi hai.
-    throw const ProfileException(
-        'Changing the password is not available yet. It will come with a backend update.');
+    try {
+      await _api.post('/auth/change-password', body: {
+        'current_password': currentPassword,
+        'new_password': newPassword,
+      });
+    } on ApiException catch (e) {
+      throw ProfileException(e.message);
+    }
   }
 
   @override

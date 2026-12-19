@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import '../../../core/api/api_client.dart';
+import '../../../core/widgets/voice_input.dart';
 import '../../../core/constants/app_colors.dart';
 import 'lab_api.dart';
 import 'lab_models.dart';
@@ -385,7 +386,7 @@ class _LabChatScreenState extends State<LabChatScreen> {
               ),
             ),
           ),
-          const SizedBox(width: 8),
+          VoiceMicButton(controller: _input, color: m.color, size: 26),
           ValueListenableBuilder<TextEditingValue>(
             valueListenable: _input,
             builder: (_, v, __) {

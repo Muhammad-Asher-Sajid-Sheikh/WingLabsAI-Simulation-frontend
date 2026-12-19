@@ -133,7 +133,9 @@ class ApiHomeRepository implements HomeRepository {
       final fresh = courses.where((c) => !c.isEnrolled).toList();
       final active =
           courses.where((c) => c.isEnrolled && c.progress < 1).toList();
-      return [...fresh, ...active]
+      // finished courses stay visible too (they used to vanish from Home)
+      final done = courses.where((c) => c.isEnrolled && c.progress >= 1).toList();
+      return [...fresh, ...active, ...done]
           .take(6)
           .map((c) => RecommendedCourse(
                 id: c.id,

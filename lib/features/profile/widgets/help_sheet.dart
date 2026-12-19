@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import '../../../core/constants/app_colors.dart';
+import '../../../core/widgets/voice_input.dart';
 import '../../home/widgets/home_common.dart';
 import '../../home/widgets/home_interactive.dart';
 import '../profile_options.dart';
@@ -486,6 +487,13 @@ class _HelpSheetState extends State<_HelpSheet> {
             decoration: InputDecoration(
               hintText: 'Tell us what went wrong (min 10 characters)',
               hintStyle: TextStyle(color: AppColors.textGrey),
+              suffixIcon: VoiceMicButton(
+                controller: _report,
+                maxLength: 500,
+                onChanged: () {
+                  if (mounted) setState(() {});
+                },
+              ),
               filled: true,
               fillColor: AppColors.softBlue2,
               border: OutlineInputBorder(

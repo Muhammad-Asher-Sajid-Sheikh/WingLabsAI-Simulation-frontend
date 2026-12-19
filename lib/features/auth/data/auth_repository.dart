@@ -24,6 +24,12 @@ abstract class AuthRepository {
 
   Future<void> sendPasswordReset(String email);
 
+  /// Email mein aaye reset token se naya password set karo.
+  Future<void> resetPassword({
+    required String token,
+    required String newPassword,
+  });
+
   Future<void> logout();
 
   /// App start par saved login wapas laata hai (true = user logged in hai).

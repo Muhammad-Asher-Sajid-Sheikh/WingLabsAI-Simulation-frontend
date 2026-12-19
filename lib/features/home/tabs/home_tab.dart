@@ -25,10 +25,12 @@ import '../widgets/home_effects.dart';
 import '../widgets/home_interactive.dart';
 import '../widgets/home_explore.dart';
 import '../../activity/activity_screen.dart';
+import '../../simulation/simulation_screen.dart';
 import '../../courses/achievements_screen.dart';
 import '../../courses/study_lab/lab_chat_screen.dart';
 import '../../courses/study_lab/lab_models.dart';
 import '../widgets/progress_ring.dart';
+import '../widgets/rank_home_card.dart';
 import '../widgets/stat_sheets.dart';
 import '../widgets/study_planner_card.dart';
 
@@ -253,10 +255,12 @@ class _HomeTabState extends State<HomeTab> {
   }
 
   String _greeting() {
-    final h = DateTime.now().hour;
-    if (h < 12) return 'Good morning,';
-    if (h < 17) return 'Good afternoon,';
-    return 'Good evening,';
+    // Pakistan time (UTC+5), chahe phone/emulator ka time zone kuch bhi ho.
+    final h = DateTime.now().toUtc().add(const Duration(hours: 5)).hour;
+    if (h >= 5 && h < 12) return 'Good morning,';
+    if (h >= 12 && h < 17) return 'Good afternoon,';
+    if (h >= 17 && h < 21) return 'Good evening,';
+    return 'Good night,';
   }
 
   @override
@@ -477,6 +481,10 @@ class _HomeTabState extends State<HomeTab> {
         ),
         const SizedBox(height: 18),
 
+        // meri rank (sab students mein)
+        const FadeSlideIn(index: 1, child: RankHomeCard()),
+        const SizedBox(height: 18),
+
         // time travel learning
         const FadeSlideIn(index: 1, child: TimeTravelHomeCard()),
         const SizedBox(height: 18),
@@ -487,7 +495,7 @@ class _HomeTabState extends State<HomeTab> {
 
         // unique features
         ExploreGrid(
-          onSimulation: () => _push(const ActivityScreen()),
+          onSimulation: () => _push(const SimulationScreen()),
           onReverse: () {
             if (cc == null) {
               _snack('Start a course first, then teach it to the AI.');
